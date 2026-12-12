@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Menu, Search, Ticket, UserRound, X } from 'lucide-react'
@@ -6,14 +7,26 @@ import { useAuth } from '../../hooks/useAuth'
 
 const customerLinks = [
   { to: '/', label: 'Home' },
-  { to: '/api/explore', label: 'Explore Events' },
-  { to: '/api/bookings', label: 'My Bookings' },
+  { to: '/explore', label: 'Explore Events' },
+  { to: '/bookings', label: 'My Bookings' },
 ]
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+
   const { user, isAuthenticated, logout } = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } catch (error) {
+      console.error('Logout error:', error)
+    } finally {
+      setProfileOpen(false)
+      setMenuOpen(false)
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-white/95 backdrop-blur">
@@ -43,12 +56,22 @@ function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Link to="/explore" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-text hover:bg-slate-100" aria-label="Search events">
+          <Link
+            to="/explore"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-text hover:bg-slate-100"
+            aria-label="Search events"
+          >
             <Search className="h-5 w-5" />
           </Link>
-          {isAuthenticated ? (
+
+          {isAuthenticated && user ? (
             <>
-              {user.role === 'admin' && <Link to="/admin"><Button variant="secondary" size="sm">Admin</Button></Link>}
+              {user.role === 'admin' && (
+                <Link to="/admin">
+                  <Button variant="secondary" size="sm">Admin</Button>
+                </Link>
+              )}
+
               <div className="relative">
                 <button
                   type="button"
@@ -60,19 +83,46 @@ function Navbar() {
                   <UserRound className="h-4 w-4 text-primary" />
                   <span className="max-w-24 truncate">{user.name}</span>
                 </button>
+
                 {profileOpen && (
                   <div className="absolute right-0 top-12 w-48 rounded-xl border border-border bg-white p-2 shadow-xl">
-                    <Link to="/bookings" onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted-text hover:bg-slate-50 hover:text-main-text">My bookings</Link>
-                    {user.role === 'admin' && <Link to="/admin" onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted-text hover:bg-slate-50 hover:text-main-text">Admin dashboard</Link>}
-                    <button type="button" onClick={() => { logout(); setProfileOpen(false) }} className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-red-50">Logout</button>
+                    <Link
+                      to="/bookings"
+                      onClick={() => setProfileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted-text hover:bg-slate-50 hover:text-main-text"
+                    >
+                      My bookings
+                    </Link>
+
+                    {user.role === 'admin' && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setProfileOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted-text hover:bg-slate-50 hover:text-main-text"
+                      >
+                        Admin dashboard
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-red-50"
+                    >
+                      Logout
+                    </button>
                   </div>
                 )}
               </div>
             </>
           ) : (
             <>
-              <Link to="/login"><Button variant="secondary" size="sm">Log in</Button></Link>
-              <Link to="/register"><Button size="sm">Register</Button></Link>
+              <Link to="/login">
+                <Button variant="secondary" size="sm">Log in</Button>
+              </Link>
+              <Link to="/register">
+                <Button size="sm">Register</Button>
+              </Link>
             </>
           )}
         </div>
@@ -106,16 +156,28 @@ function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+
             <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-4">
-              {isAuthenticated ? (
+              {isAuthenticated && user ? (
                 <>
-                  {user.role === 'admin' && <Link to="/admin" onClick={() => setMenuOpen(false)}><Button variant="secondary" className="w-full">Admin</Button></Link>}
-                  <Button variant="ghost" className="w-full" onClick={() => { logout(); setMenuOpen(false) }}>Logout</Button>
+                  {user.role === 'admin' && (
+                    <Link to="/admin" onClick={() => setMenuOpen(false)}>
+                      <Button variant="secondary" className="w-full">Admin</Button>
+                    </Link>
+                  )}
+
+                  <Button variant="ghost" className="w-full" onClick={handleLogout}>
+                    Logout
+                  </Button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" onClick={() => setMenuOpen(false)}><Button variant="secondary" className="w-full">Log in</Button></Link>
-                  <Link to="/register" onClick={() => setMenuOpen(false)}><Button className="w-full">Register</Button></Link>
+                  <Link to="/login" onClick={() => setMenuOpen(false)}>
+                    <Button variant="secondary" className="w-full">Log in</Button>
+                  </Link>
+                  <Link to="/register" onClick={() => setMenuOpen(false)}>
+                    <Button className="w-full">Register</Button>
+                  </Link>
                 </>
               )}
             </div>

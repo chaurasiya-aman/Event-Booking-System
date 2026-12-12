@@ -20,22 +20,51 @@ function AppRoutes() {
   return (
     <>
       <ScrollToTop />
+
       <Routes>
         <Route element={<CustomerLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="/api/explore" element={<ExploreEventsPage />} />
-          <Route path="events/:eventId" element={<EventDetailsPage />} />
-          <Route path="/api/bookings" element={<ProtectedRoute><MyBookingsPage /></ProtectedRoute>} />
+
+          <Route path="/explore" element={<ExploreEventsPage />} />
+
+          <Route
+            path="/events/:eventId"
+            element={<EventDetailsPage />}
+          />
+
+          <Route
+            path="/bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
         </Route>
 
         <Route path="/login" element={<LoginPage />} />
+
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<AdminDashboardPage />} />
+
           <Route path="events" element={<EventManagementPage />} />
+
           <Route path="events/create" element={<CreateEventPage />} />
-          <Route path="events/:eventId/edit" element={<EditEventPage />} />
+
+          <Route
+            path="events/:eventId/edit"
+            element={<EditEventPage />}
+          />
+
           <Route path="bookings" element={<AdminBookingsPage />} />
         </Route>
 

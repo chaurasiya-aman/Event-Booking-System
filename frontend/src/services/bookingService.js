@@ -1,7 +1,22 @@
-import apiClient from './apiClient'
 
-export const bookingService = {
-  book: (eventId, tickets) => apiClient.post(`/api/events/${eventId}/book`, { tickets }),
-  getMine: () => apiClient.get('/api/bookings/me'),
-  cancel: (bookingId) => apiClient.post(`/api/bookings/${bookingId}/cancel`),
+import api from './api'
+
+
+export const bookEvent = async (eventId, tickets) => {
+  const response = await api.post(`/bookings/events/${eventId}/book`, {
+    tickets,
+  })
+
+  return response.data
+}
+
+
+export const getMyBookings = async () => {
+  const response = await api.get('/bookings/me')
+  return response.data
+}
+
+export const cancelBooking = async (bookingId) => {
+  const response = await api.post(`/bookings/${bookingId}/cancel`)
+  return response.data
 }

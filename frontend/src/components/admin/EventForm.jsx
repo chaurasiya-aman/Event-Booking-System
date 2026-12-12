@@ -20,7 +20,7 @@ const emptyEvent = {
   image: '',
 }
 
-function EventForm({ initialEvent, onSubmit, onCancel }) {
+function EventForm({ initialEvent, onCancel }) {
   const [form, setForm] = useState(() =>
     initialEvent
       ? {
@@ -51,19 +51,7 @@ function EventForm({ initialEvent, onSubmit, onCancel }) {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
 
-    setLoading(true)
-    window.setTimeout(() => {
-      onSubmit({
-        ...form,
-        price: Number(form.price),
-        totalSeats: Number(form.totalSeats),
-        availableSeats: initialEvent
-          ? Math.max(initialEvent.availableSeats, Number(form.totalSeats) - (initialEvent.totalSeats - initialEvent.availableSeats))
-          : Number(form.totalSeats),
-        image: form.image || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=85',
-      })
-      setLoading(false)
-    }, 400)
+    setLoading(false)
   }
 
   return (

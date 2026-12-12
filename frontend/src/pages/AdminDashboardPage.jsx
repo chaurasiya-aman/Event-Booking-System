@@ -5,12 +5,12 @@ import PageHeader from '../components/common/PageHeader'
 import Button from '../components/common/Button'
 import Badge from '../components/common/Badge'
 import { useEventStore } from '../context/EventContext'
-import { mockBookings } from '../data/mockBookings'
 import { formatCurrency } from '../utils/formatCurrency'
 import { formatDate } from '../utils/formatDate'
 
 function AdminDashboardPage() {
   const { events } = useEventStore()
+  const recentBookings = []
   const availableSeats = events.reduce((sum, event) => sum + event.availableSeats, 0)
   const upcomingEvents = events.filter((event) => new Date(`${event.date}T${event.time}`) > new Date()).length
 
@@ -26,7 +26,7 @@ function AdminDashboardPage() {
           </>
         }
       />
-      <DashboardStats totalEvents={events.length} upcomingEvents={upcomingEvents} totalBookings={mockBookings.length} availableSeats={availableSeats} />
+      <DashboardStats totalEvents={events.length} upcomingEvents={upcomingEvents} totalBookings={recentBookings.length} availableSeats={availableSeats} />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_.6fr]">
         <section className="rounded-2xl border border-border bg-white p-5 sm:p-6">
@@ -49,7 +49,7 @@ function AdminDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-wide text-primary">Activity</p>
           <h2 className="mt-1 text-lg font-bold text-main-text">Recent bookings</h2>
           <div className="mt-5 space-y-4">
-            {mockBookings.map((booking) => (
+            {recentBookings.map((booking) => (
               <div key={booking.id} className="flex items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-primary"><Ticket className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-main-text">{booking.eventName}</p><p className="mt-1 text-xs text-muted-text">{booking.tickets} tickets · {formatCurrency(booking.totalAmount)}</p></div>

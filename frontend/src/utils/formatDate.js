@@ -1,6 +1,15 @@
+
 export function formatDate(date, options = {}) {
   if (!date) return ''
-  const parsed = new Date(`${date}T00:00:00`)
+
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(date)
+
+  const parsed = isDateOnly
+    ? new Date(`${date}T00:00:00`)
+    : new Date(date)
+
+  if (Number.isNaN(parsed.getTime())) return ''
+
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
     month: 'short',
