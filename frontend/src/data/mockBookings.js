@@ -1,0 +1,28 @@
+export const mockBookings = [
+  {
+    id: 'BKG-8F2A91',
+    eventId: 'evt-101',
+    eventName: 'Indigo Live: Sunset Sessions',
+    eventImage: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85',
+    eventDate: '2027-01-16',
+    eventTime: '18:30',
+    venue: 'Skyline Arena',
+    bookingDate: '2026-12-02',
+    tickets: 2,
+    totalAmount: 2998,
+    status: 'confirmed',
+  },
+  {
+    id: 'BKG-4C7D26',
+    eventId: 'evt-103',
+    eventName: 'Canvas & Light Exhibition',
+    eventImage: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=900&q=85',
+    eventDate: '2026-11-28',
+    eventTime: '11:00',
+    venue: 'The Modern Gallery',
+    bookingDate: '2026-10-18',
+    tickets: 3,
+    totalAmount: 2097,
+    status: 'cancelled',
+  },
+]
