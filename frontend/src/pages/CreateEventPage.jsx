@@ -1,3 +1,4 @@
+
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/common/PageHeader'
 import EventForm from '../components/admin/EventForm'
@@ -7,15 +8,26 @@ function CreateEventPage() {
   const navigate = useNavigate()
   const { addEvent } = useEventStore()
 
+  const handleCreateEvent = async (eventData) => {
+    await addEvent({
+      ...eventData,
+      featured: false,
+    })
+
+    navigate('/admin/events')
+  }
+
   return (
     <div>
-      <PageHeader eyebrow="Catalogue" title="Create Event" description="Publish a new experience to the Evently catalogue." />
+      <PageHeader
+        eyebrow="Catalogue"
+        title="Create Event"
+        description="Publish a new experience to the Evently catalogue."
+      />
+
       <EventForm
         onCancel={() => navigate('/admin/events')}
-        onSubmit={(event) => {
-          addEvent({ ...event, featured: false })
-          navigate('/admin/events')
-        }}
+        onSubmit={handleCreateEvent}
       />
     </div>
   )
