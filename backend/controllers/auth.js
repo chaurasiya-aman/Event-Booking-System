@@ -1,8 +1,8 @@
+
 import bcrypt from "bcryptjs";
 import prisma from "../db/prisma.js";
 import { generateToken } from "../utils/generateTokens.js";
 import { publicUser } from "../utils/publicUser.js";
-
 
 const cookieOptions = {
     httpOnly: true,
@@ -37,7 +37,7 @@ export async function register(req, res) {
 
         if (existingUser) {
             return res.status(409).json({
-                message: "Email already exists."
+                message: "This email is already registered. Please log in."
             });
         }
 
@@ -63,8 +63,15 @@ export async function register(req, res) {
     } catch (error) {
         console.error("Registration error:", error);
 
+        // Handles duplicate email if two requests arrive simultaneously.
+        if (error.code === "P2002") {
+            return res.status(409).json({
+                message: "This email is already registered. Please log in."
+            });
+        }
+
         return res.status(500).json({
-            message: "Registration failed."
+            message: "Registration failed. Please try again later."
         });
     }
 }
@@ -84,15 +91,28 @@ export async function login(req, res) {
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         const user = await prisma.user.findUnique({
             where: {
-                email: email.trim().toLowerCase()
+                email: normalizedEmail
             }
         });
 
-        if (!user || !(await bcrypt.compare(password, user.password))) {
+        if (!user) {
+            return res.status(404).json({
+                message: "Account not found. Please register first."
+            });
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
             return res.status(401).json({
-                message: "Invalid email or password."
+                message: "Incorrect password. Please try again."
             });
         }
 
@@ -109,7 +129,7 @@ export async function login(req, res) {
         console.error("Login error:", error);
 
         return res.status(500).json({
-            message: "Login failed."
+            message: "Login failed. Please try again later."
         });
     }
 }
@@ -140,8 +160,10 @@ export async function getMe(req, res) {
         return res.status(200).json({
             user: publicUser(user)
         });
+
     } catch (error) {
         console.error("Get authenticated user error:", error);
+
         return res.status(500).json({
             message: "Unable to fetch authenticated user."
         });
